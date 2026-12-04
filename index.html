@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Koki Movies</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101116;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:20px;background:#171820;
+ display:flex;justify-content:space-between;
+ align-items:center;flex-wrap:wrap;gap:15px;
+}
+.logo{color:#ef354b;font-size:25px;font-weight:bold}
+select,input{
+ background:#252630;color:white;
+ border:1px solid #444;padding:12px;
+ border-radius:9px;
+}
+.hero{
+ padding:65px 22px;
+ background:linear-gradient(90deg,#101116,#25202b);
+}
+.hero h1{font-size:34px;margin-bottom:10px}
+.hero p{color:#bbb}
+button{
+ background:#ed354c;color:white;border:0;
+ padding:12px 20px;border-radius:8px;
+ cursor:pointer;font-weight:bold;
+}
+main{padding:22px}
+h2{font-size:21px}
+.categories{
+ display:flex;gap:10px;flex-wrap:wrap;
+ margin:20px 0;
+}
+.categories button{background:#292b35}
+.categories button.active{background:#ed354c}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(145px,1fr));
+ gap:15px;
+}
+.card{
+ background:#20212a;border-radius:12px;
+ overflow:hidden;
+}
+.poster{
+ height:190px;display:flex;
+ align-items:center;justify-content:center;
+ background:linear-gradient(145deg,#33334a,#8d263e);
+ font-size:42px;
+}
+.card-info{padding:12px}
+.card h3{font-size:15px;margin:5px 0}
+.card p{font-size:12px;color:#aaa}
+.card a{
+ display:block;text-align:center;
+ text-decoration:none;color:white;
+ background:#e9364b;padding:10px;
+ border-radius:7px;font-size:13px;
+}
+.sources{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:12px;
+}
+.source{
+ background:#20212a;padding:18px;border-radius:12px;
+}
+.source a{color:#ff5265}
+footer{
+ text-align:center;padding:25px;
+ color:#888;background:#171820;margin-top:35px;
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">🎬 KOKI MOVIES</div>
+ <select id="language" onchange="changeLanguage()">
+  <option value="ar">العربية</option>
+  <option value="fr">Français</option>
+  <option value="en">English</option>
+ </select>
+ <input id="search" placeholder="ابحث عن فيلم أو مسلسل..." oninput="render()">
+</header>
+
+<section class="hero">
+ <h1 id="welcome">اكتشف عالم السينما</h1>
+ <p id="subtitle">أفلام ومسلسلات من جميع أنحاء العالم</p>
+ <button onclick="document.getElementById('catalog').scrollIntoView()">
+  اكتشف الأعمال
+ </button>
+</section>
+
+<main>
+ <h2 id="catalogTitle">استكشف مكتبتنا</h2>
+ <div class="categories" id="categories"></div>
+ <div class="grid" id="catalog"></div>
+
+ <h2 id="sourceTitle" style="margin-top:40px">
+  منصات المشاهدة المجانية والقانونية
+ </h2>
+ <div class="sources">
+  <div class="source">
+   <h3>Internet Archive</h3>
+   <p>أرشيف للأفلام والمواد ذات الإتاحة العامة.</p>
+   <a href="https://archive.org/details/movies" target="_blank">اكتشف الأفلام</a>
+  </div>
+  <div class="source">
+   <h3>Plex</h3>
+   <p>منصة توفر محتوى مجانياً مدعوماً بالإعلانات في بلدان معينة.</p>
+   <a href="https://www.plex.tv/watch-free/" target="_blank">زيارة Plex</a>
+  </div>
+  <div class="source">
+   <h3>YouTube</h3>
+   <p>اكتشف الأفلام المنشورة من قنوات رسمية ومرخصة.</p>
+   <a href="https://www.youtube.com/" target="_blank">زيارة YouTube</a>
+  </div>
+ </div>
+</main>
+
+<footer>
+ © 2026 Koki Movies — Cinema for Everyone ❤️
+</footer>
+
+<script>
+const movies=[
+ {name:"Big Buck Bunny",type:"Animation",year:2008,emoji:"🐰",url:"https://archive.org/details/BigBuckBunny_124"},
+ {name:"Night of the Living Dead",type:"Horror",year:1968,emoji:"🧟",url:"https://archive.org/details/night_of_the_living_dead"},
+ {name:"The General",type:"Comedy",year:1926,emoji:"🎩",url:"https://archive.org/details/TheGeneral1926"},
+ {name:"A Trip to the Moon",type:"Fantasy",year:1902,emoji:"🌙",url:"https://archive.org/details/LeVoyagedanslalune"},
+ {name:"Cosmic Voyage",type:"Documentary",year:1936,emoji:"🚀",url:"https://archive.org/details/cosmicvoyage"}
+];
+
+let category="All";
+
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=movies.filter(m=>
+  (category==="All"||m.type===category)&&
+  m.name.toLowerCase().includes(q)
+ );
+ document.getElementById("catalog").innerHTML=list.map(m=>`
+  <div class="card">
+   <div class="poster">${m.emoji}</div>
+   <div class="card-info">
+    <h3>${m.name}</h3>
+    <p>${m.type} • ${m.year}</p>
+    <a href="${m.url}" target="_blank">مشاهدة المصدر</a>
+   </div>
+  </div>
+ `).join("")||"<p>لا توجد نتائج</p>";
+}
+
+function categories(){
+ const types=["All",...new Set(movies.map(m=>m.type))];
+ document.getElementById("categories").innerHTML=types.map(t=>
+ `<button class="${category===t?'active':''}" onclick="category='${t}';categories();render()">${t}</button>`
+ ).join("");
+}
+
+function changeLanguage(){
+ const lang=document.getElementById("language").value;
+ const text={
+ ar:["اكتشف عالم السينما","أفلام ومسلسلات من جميع أنحاء العالم","استكشف مكتبتنا","منصات المشاهدة المجانية والقانونية"],
+ fr:["Découvrez le monde du cinéma","Films et séries du monde entier","Explorer notre catalogue","Plateformes gratuites et légales"],
+ en:["Discover the world of cinema","Movies and series from around the world","Explore our library","Free and legal streaming platforms"]
+ };
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.getElementById("welcome").textContent=text[lang][0];
+ document.getElementById("subtitle").textContent=text[lang][1];
+ document.getElementById("catalogTitle").textContent=text[lang][2];
+ document.getElementById("sourceTitle").textContent=text[lang][3];
+}
+
+categories();
+render();
+</script>
+</body>
+</html>
